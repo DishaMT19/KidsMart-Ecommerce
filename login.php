@@ -1,57 +1,73 @@
 <?php
-require_once __DIR__ . '/auth.php';
+header("Content-Type: application/json");
+require_once("db.php");
 
-// Redirect if already logged in
-if (isAdminLoggedIn()) {
-    header('Location: /admin_panel.php');
-    exit;
-}
+// Ensure no output before headers
+if (ob_get_level()) ob_end_clean();
 
-$error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'] ?? '';
-    $password = $_POST['password'] ?? '';
-    
-    if (authenticateAdmin($username, $password)) {
-        $_SESSION['admin_logged_in'] = true;
-        $_SESSION['admin_username'] = $username;
-        header('Location: /admin_panel.php');
-        exit;
-    } else {
-        $error = 'Invalid credentials';
+try {
+    // Get JSON input
+    $json = file_get_contents('php://input');
+    if (!$json) {
+        throw new Exception("No input data", 400);
     }
-}
-?>
+    
+    $data = json_decode($json, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        throw new Exception("Invalid JSON format", 400);
+    }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .login-container { max-width: 400px; }
-    </style>
-</head>
-<body class="bg-light">
-    <div class="container vh-100 d-flex align-items-center justify-content-center">
-        <div class="login-container bg-white p-4 rounded shadow">
-            <h2 class="text-center mb-4">🔒 Admin Login</h2>
-            <?php if ($error): ?>
-                <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
-            <?php endif; ?>
-            <form method="POST">
-                <div class="mb-3">
-                    <label class="form-label">Username</label>
-                    <input type="text" name="username" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" required>
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Login</button>
-            </form>
-        </div>
-    </div>
-</body>
-</html>
+    // Validate credentials
+    $email = $data['email'] ?? '';
+    $password = $data['password'] ?? '';
+    
+    if (empty($email) || empty($password)) {
+        throw new Exception("Email and password are required", 400);
+    }
+
+    // Database query
+    $stmt = $conn->prepare("SELECT id, name, email, password FROM users WHERE email = ?");
+    if (!$stmt) {
+        throw new Exception("Database error", 500);
+    }
+    
+    $stmt->bind_param("s", $email);
+    if (!$stmt->execute()) {
+        throw new Exception("Database error", 500);
+    }
+
+    $result = $stmt->get_result();
+    if ($result->num_rows === 0) {
+        throw new Exception("Invalid credentials", 401);
+    }
+
+    $user = $result->fetch_assoc();
+    
+    // Password verification
+    if (!password_verify($password, $user['password'])) {
+        throw new Exception("Invalid credentials", 401);
+    }
+
+    // Successful login
+    $response = [
+        'success' => true,
+        'user' => [
+            'id' => $user['id'],
+            'name' => $user['name'],
+            'email' => $user['email']
+        ],
+        'token' => bin2hex(random_bytes(16))
+    ];
+
+    http_response_code(200);
+    echo json_encode($response);
+    
+} catch (Exception $e) {
+    http_response_code($e->getCode() ?: 500);
+    echo json_encode([
+        'success' => false,
+        'message' => $e->getMessage()
+    ]);
+}
+
+exit; // Ensure no further output
