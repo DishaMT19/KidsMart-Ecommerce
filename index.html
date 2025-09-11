@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KidsMart - Baby Products for Ages 1-5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <style>
+    /* Custom Styles */
+    .hero-section {
+      position: relative;
+      background-size: cover;
+      background-position: center;
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('images/hero.png');
+    }
+
+    .category-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .product-card {
+      transition: transform 0.3s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .kidsmart-btn {
+      transition: all 0.4s ease;
+    }
+
+    .kidsmart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .category-products {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .font-pacifico {
+      font-family: 'Pacifico', cursive;
+    }
+
+    .text-outline {
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .cart-item-count {
+      font-size: 0.6rem;
+    }
+    
+    /* Search results styling */
+    #searchResults {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: 300px;
+      max-height: 400px;
+      overflow-y: auto;
+      background: white;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      z-index: 1000;
+      display: none;
+    }
+    
+    .search-result-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      transition: background 0.2s;
+    }
+    
+    .search-result-item:hover {
+      background: #f8f9fa;
+    }
+    
+    .search-result-item img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    
+    /* Hero section animation */
+    .hero-section h1 {
+      animation: fadeInDown 1s ease;
+    }
+    
+    .hero-section p {
+      animation: fadeInUp 1s ease 0.3s both;
+    }
+    
+    .hero-section .btn {
+      animation: fadeInUp 1s ease 0.6s both;
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-light text-dark d-flex flex-column min-vh-100">
+<header class="bg-white shadow-sm sticky-top">
+  <div class="container">
+    <nav class="navbar navbar-expand-md px-0 py-2">
+  
+      <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
+        <i class="ri-menu-line fs-4"></i>
+      </button>
+      
+      <!-- Logo -->
+      <a href="#" class="font-pacifico text-primary fs-3 text-decoration-none me-auto">KidsMart</a>
+      
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a href="#home" class="nav-link text-primary fw-medium">Home</a></li>
+          <li class="nav-item"><a href="#categories" class="nav-link text-muted">Categories</a></li>
+          <li class="nav-item"><a href="#sale" class="nav-link text-muted">Sale</a></li>
+          <li class="nav-item"><a href="#about" class="nav-link text-muted">About Us</a></li>
+          <li class="nav-item"><a href="contact.html" class="nav-link text-muted">Contact</a></li>
+        </ul>
+      </div>
+      
+     <div class="d-flex align-items-center gap-3">
+      <div class="input-group collapse" id="searchBar" style="width: 200px;">
+        <input type="text" id="searchInput" class="form-control border-end-0" placeholder="Search..." aria-label="Search">
+        <button class="btn btn-outline-secondary border-start-0" type="button" onclick="searchProducts()">
+          <i class="ri-search-line"></i>
+        </button>
+      </div>
+      <button class="btn btn-link text-dark p-1" data-bs-toggle="collapse" data-bs-target="#searchBar">
+        <i class="ri-search-line fs-5"></i>
+      </button>
+      <div id="searchResults"></div>
+    </div>
+        
+        <button class="btn btn-link text-dark p-1 position-relative" data-bs-toggle="offcanvas" data-bs-target="#cartPanel">
+          <i class="ri-shopping-cart-line fs-5"></i>
+          <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary cart-item-count">0</span>
+        </button>
+         <div class="dropdown">
+  <button id="userButton" class="btn btn-link text-dark p-1 dropdown-toggle" data-bs-toggle="dropdown">
+    <i class="ri-user-line fs-5"></i>
+  </button>
+  <!-- This will be generated by your JavaScript -->
+</div>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <!-- Show when user is logged out -->
+          <div class="mt-auto pt-4 border-top">
+  <div id="mobileLoginButtons">
+    <button class="nav-link text-muted d-flex align-items-center py-2 w-100 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#loginModal">
+      <i class="ri-login-circle-line me-3"></i> Login
+    </button>
+    <button class="nav-link text-muted d-flex align-items-center py-2 w-100 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#signupModal">
+      <i class="ri-user-add-line me-3"></i> Sign Up
+    </button>
+  </div>
+  <div id="mobileUserMenu" style="display: none;">
+    <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+      <i class="ri-account-circle-line me-3"></i> My Account
+    </a>
+    <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+      <i class="ri-shopping-bag-line me-3"></i> Orders
+    </a>
+    <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+      <i class="ri-heart-line me-3"></i> Wishlist
+    </a>
+    <a href="#" class="nav-link text-muted d-flex align-items-center py-2" onclick="logout()">
+      <i class="ri-logout-circle-line me-3"></i> Logout
+    </a>
+  </div>
+</div>
+  
+  <div id="searchBar" class="collapse bg-light py-3 border-top">
+    <div class="container">
+      <div class="position-relative">
+        <input type="text" id="searchInput" placeholder="Search for products..." class="form-control ps-5 rounded-button">
+        <div class="position-absolute top-50 start-0 translate-middle-y ms-3">
+          <i class="ri-search-line text-muted"></i>
+        </div>
+      </div>
+      <div id="searchResults" class="mt-2 bg-white rounded shadow-sm" style="display: none;"></div>
+    </div>
+  </div>
+</header>
+
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
+  <div class="offcanvas-header border-bottom">
+    <span class="font-pacifico text-primary fs-3">KidsMart</span>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <nav class="d-flex flex-column h-100">
+      <ul class="nav flex-column gap-3 mb-4">
+        <li class="nav-item"><a href="#home" class="nav-link text-primary fw-medium">Home</a></li>
+        <li class="nav-item"><a href="#categories" class="nav-link text-muted">Categories</a></li>
+        <li class="nav-item"><a href="#sale" class="nav-link text-muted">Sale</a></li>
+        <li class="nav-item"><a href="#about" class="nav-link text-muted">About Us</a></li>
+        <li class="nav-item"><a href="contact.html" class="nav-link text-muted">Contact</a></li>
+        <li class="nav-item"><a href="registration.html" class="nav-link text-muted">Registration</a></li>
+      </ul>
+      
+      <div class="mt-auto pt-4 border-top">
+        <div id="mobileAuthSection">
+          <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+                <i class="ri-user-line me-3"></i> My Account
+              </a>
+          <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+            <i class="ri-heart-line me-3"></i> Wishlist
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- Hero Section -->
+<section id="home" class="hero-section">
+  <div class="container position-relative text-center text-white" style="z-index: 2;">
+    <h1 class="display-3 fw-bold mb-4 font-pacifico text-outline">Welcome to KidsMart</h1>
+    <p class="lead mb-5 text-outline">Premium baby products for ages 1-5</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="#categories" class="btn btn-primary px-4 py-3 fw-bold rounded-pill kidsmart-btn btn-lg">
+        <i class="ri-shopping-cart-line me-2"></i> Shop Now
+      </a>
+      <a href="#sale" class="btn btn-light px-4 py-3 fw-bold rounded-pill kidsmart-btn btn-lg border-2">
+        <i class="ri-percent-line me-2"></i> View Sale
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Categories Section -->
+<section id="categories" class="py-5 bg-white">
+  <div class="container">
+    <h2 class="h2 fw-bold text-center mb-5">Shop by Category</h2>
+  
+    <div class="row g-4 mb-5" id="category-cards">
+      <!-- Category 1 - Clothing -->
+      <div class="col-6 col-md-3">
+        <div class="category-card bg-light rounded-3 p-4 text-center h-100 shadow-sm" onclick="showCategory('clothing')">
+          <div class="icon-wrapper mx-auto d-flex align-items-center justify-content-center bg-white border border-2 border-danger rounded-circle mb-3" style="width: 80px; height: 80px;">
+            <i class="ri-t-shirt-line fs-2 text-danger"></i>
+          </div>
+          <h5 class="text-dark fw-semibold mb-0">Clothing</h5>
+        </div>
+      </div>
+
+      <!-- Category 2 - Toys -->
+      <div class="col-6 col-md-3">
+        <div class="category-card bg-light rounded-3 p-4 text-center h-100 shadow-sm" onclick="showCategory('toys')">
+          <div class="icon-wrapper mx-auto d-flex align-items-center justify-content-center bg-white border border-2 border-primary rounded-circle mb-3" style="width: 80px; height: 80px;">
+            <i class="ri-gamepad-line fs-2 text-primary"></i>
+          </div>
+          <h5 class="text-dark fw-semibold mb-0">Toys</h5>
+        </div>
+      </div>
+
+      <!-- Category 3 - Baby Care -->
+      <div class="col-6 col-md-3">
+        <div class="category-card bg-light rounded-3 p-4 text-center h-100 shadow-sm" onclick="showCategory('babycare')">
+          <div class="icon-wrapper mx-auto d-flex align-items-center justify-content-center bg-white border border-2 border-success rounded-circle mb-3" style="width: 80px; height: 80px;">
+            <i class="ri-heart-pulse-line fs-2 text-success"></i>
+          </div>
+          <h5 class="text-dark fw-semibold mb-0">Baby Care</h5>
+        </div>
+      </div>
+
+      <!-- Category 4 - Books -->
+      <div class="col-6 col-md-3">
+        <div class="category-card bg-light rounded-3 p-4 text-center h-100 shadow-sm" onclick="showCategory('books')">
+          <div class="icon-wrapper mx-auto d-flex align-items-center justify-content-center bg-white border border-2 border-warning rounded-circle mb-3" style="width: 80px; height: 80px;">
+            <i class="ri-book-open-line fs-2 text-warning"></i>
+          </div>
+          <h5 class="text-dark fw-semibold mb-0">Books</h5>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Products Sections -->
+    <div id="clothing-products" class="category-products">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h3 fw-bold">Clothing Collection</h3>
+        <button class="btn btn-link text-primary" onclick="hideCategories()">
+          <i class="ri-arrow-left-line me-1"></i> Back to Categories
+        </button>
+      </div>
+      <div class="row g-3">
+        <!-- Products will be loaded here by JavaScript -->
+      </div>
+    </div>
+
+    <div id="toys-products" class="category-products">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h3 fw-bold">Toy Collection</h3>
+        <button class="btn btn-link text-primary" onclick="hideCategories()">
+          <i class="ri-arrow-left-line me-1"></i> Back to Categories
+        </button>
+      </div>
+      <div class="row g-3">
+        <!-- Products will be loaded here by JavaScript -->
+      </div>
+    </div>
+
+    <div id="babycare-products" class="category-products">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h3 fw-bold">Baby Care Collection</h3>
+        <button class="btn btn-link text-primary" onclick="hideCategories()">
+          <i class="ri-arrow-left-line me-1"></i> Back to Categories
+        </button>
+      </div>
+      <div class="row g-3">
+        <!-- Products will be loaded here by JavaScript -->
+      </div>
+    </div>
+
+    <div id="books-products" class="category-products">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h3 fw-bold">Book Collection</h3>
+        <button class="btn btn-link text-primary" onclick="hideCategories()">
+          <i class="ri-arrow-left-line me-1"></i> Back to Categories
+        </button>
+      </div>
+      <div class="row g-3">
+        <!-- Products will be loaded here by JavaScript -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sale Section -->
+<section id="sale" class="py-5 bg-light">
+  <div class="container">
+    <h2 class="h2 fw-bold text-center mb-5">On Sale Now</h2>
+    
+    <div class="row g-3">
+      <!-- Sale Product 1 -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="bg-white rounded-3 shadow-sm overflow-hidden h-100">
+          <div class="position-relative">
+            <img src="images/d1.jpg" alt="Cloud Pattern Romper" class="w-100" style="height: 200px; object-fit: cover;">
+            <div class="position-absolute top-0 start-0 m-2 bg-danger text-white small px-2 py-1 rounded">Sale</div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 fw-medium mb-1">Cloud Pattern Romper</h3>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="text-muted text-decoration-line-through small">₹1299</span>
+                <span class="fw-bold text-danger ms-1">₹899</span>
+              </div>
+              <button class="btn btn-primary rounded-circle p-1" onclick="addToCart('Cloud Pattern Romper', '₹899', 'images/d1.jpg')">
+                <i class="ri-shopping-cart-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sale Product 2 -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="bg-white rounded-3 shadow-sm overflow-hidden h-100">
+          <div class="position-relative">
+            <img src="images/d4.jpg" alt="Cuddly Teddy Bear" class="w-100" style="height: 200px; object-fit: cover;">
+            <div class="position-absolute top-0 start-0 m-2 bg-danger text-white small px-2 py-1 rounded">Sale</div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 fw-medium mb-1">Cuddly Teddy Bear</h3>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="text-muted text-decoration-line-through small">₹999</span>
+                <span class="fw-bold text-danger ms-1">₹699</span>
+              </div>
+              <button class="btn btn-primary rounded-circle p-1" onclick="addToCart('Cuddly Teddy Bear', '₹699', 'images/d4.jpg')">
+                <i class="ri-shopping-cart-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sale Product 3 -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="bg-white rounded-3 shadow-sm overflow-hidden h-100">
+          <div class="position-relative">
+            <img src="images/d7.jpg" alt="Animal Sippy Cup" class="w-100" style="height: 200px; object-fit: cover;">
+            <div class="position-absolute top-0 start-0 m-2 bg-danger text-white small px-2 py-1 rounded">Sale</div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 fw-medium mb-1">Animal Sippy Cup</h3>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="text-muted text-decoration-line-through small">₹599</span>
+                <span class="fw-bold text-danger ms-1">₹399</span>
+              </div>
+              <button class="btn btn-primary rounded-circle p-1" onclick="addToCart('Animal Sippy Cup', '₹399', 'images/d7.jpg')">
+                <i class="ri-shopping-cart-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sale Product 4 -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="bg-white rounded-3 shadow-sm overflow-hidden h-100">
+          <div class="position-relative">
+            <img src="images/d5.jpg" alt="Adventure Storybook" class="w-100" style="height: 200px; object-fit: cover;">
+            <div class="position-absolute top-0 start-0 m-2 bg-danger text-white small px-2 py-1 rounded">Sale</div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 fw-medium mb-1">Adventure Storybook</h3>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="text-muted text-decoration-line-through small">₹499</span>
+                <span class="fw-bold text-danger ms-1">₹349</span>
+              </div>
+              <button class="btn btn-primary rounded-circle p-1" onclick="addToCart('Adventure Storybook', '₹349', 'images/d5.jpg')">
+                <i class="ri-shopping-cart-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Collection -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <h2 class="h2 fw-bold text-center mb-5">Featured Collection</h2>
+    
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="bg-light rounded-3 overflow-hidden shadow-sm h-100">
+          <div class="row g-0">
+            <div class="col-md-6 p-4 d-flex flex-column justify-content-center">
+              <h3 class="h4 fw-bold mb-3">Summer Essentials</h3>
+              <p class="text-muted mb-3">Discover our collection of lightweight, breathable clothing and accessories perfect for summer adventures.</p>
+              <a href="#categories" class="d-inline-flex align-items-center text-primary fw-medium text-decoration-none" onclick="showCategory('clothing')">
+                Shop Collection <i class="ri-arrow-right-line ms-2"></i>
+              </a>
+            </div>
+            <div class="col-md-6">
+              <img src="images/d8.jpg" alt="Baby featured collection" class="w-100 h-100 object-fit-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="bg-light rounded-3 overflow-hidden shadow-sm h-100">
+          <div class="row g-0">
+            <div class="col-md-6 p-4 d-flex flex-column justify-content-center">
+              <h3 class="h4 fw-bold mb-3">Educational Toys</h3>
+              <p class="text-muted mb-3">Stimulate your child's development with our selection of educational toys designed for learning through play.</p>
+              <a href="#categories" class="d-inline-flex align-items-center text-primary fw-medium text-decoration-none" onclick="showCategory('toys')">
+                Shop Collection <i class="ri-arrow-right-line ms-2"></i>
+              </a>
+            </div>
+            <div class="col-md-6">
+              <img src="images/d9.jpg" alt="Baby item" class="w-100 h-100 object-fit-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Us Section -->
+<section id="about" class="py-5 bg-light">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="display-5 fw-bold mb-3">About KidsMart</h2>
+      <div class="mx-auto bg-primary" style="width: 80px; height: 2px;"></div>
+      <p class="lead text-muted mt-3">
+        Dedicated to bringing joy and quality to your little ones' lives since 2020.
+      </p>
+    </div>
+
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <h3 class="h3 fw-bold mb-4">Our Story</h3>
+        <p class="text-muted mb-4">
+          Founded by parents for parents, KidsMart began with a simple mission: to provide safe, 
+          high-quality products that make childhood magical. Every item in our store is carefully 
+          selected by our team of child development experts.
+        </p>
+        <p class="text-muted mb-5">
+          We test all products for safety and durability, ensuring they meet our strict standards 
+          before they reach your home.
+        </p>
+        <div class="d-flex flex-wrap gap-4">
+          <div class="d-flex align-items-center">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3 text-primary">
+              <i class="ri-shield-check-line fs-4"></i>
+            </div>
+            <span class="fw-medium">Safety First</span>
+          </div>
+          <div class="d-flex align-items-center">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3 text-primary">
+              <i class="ri-empathize-line fs-4"></i>
+            </div>
+            <span class="fw-medium">Child Approved</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="rounded-3 overflow-hidden shadow-lg">
+          <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+               alt="Happy children playing" 
+               class="w-100 h-auto">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer id="contact" class="bg-white pt-5 pb-4 border-top">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <a href="#" class="font-pacifico text-primary fs-3 text-decoration-none d-block mb-3">KidsMart</a>
+        <div class="text-muted">
+  <h5 class="fw-bold">Contact Us</h5>
+  <p class="mb-1">KidsMart HQ</p>
+  <p class="mb-1">123 Play Street</p>
+  <p class="mb-1">Mangalore, Karnataka 574245, India</p>
+  <p class="mb-0">📞 +91 80734 37014</p>
+</div>
+
+        <div class="d-flex gap-3">
+          <a href="#" class="btn btn-light rounded-circle p-2 text-muted">
+            <i class="ri-facebook-fill"></i>
+          </a>
+          <a href="#" class="btn btn-light rounded-circle p-2 text-muted">
+            <i class="ri-instagram-line"></i>
+          </a>
+          <a href="#" class="btn btn-light rounded-circle p-2 text-muted">
+            <i class="ri-twitter-x-line"></i>
+          </a>
+        </div>
+      </div>
+      
+      <div class="col-md-6 col-lg-3">
+        <h3 class="h5 fw-bold mb-3">Shop</h3>
+        <ul class="nav flex-column gap-2">
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0" onclick="showCategory('clothing')">Clothing</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0" onclick="showCategory('toys')">Toys</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0" onclick="showCategory('babycare')">Baby Care</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0" onclick="showCategory('books')">Books</a></li>
+          <li class="nav-item"><a href="#sale" class="nav-link text-muted p-0">Sale</a></li>
+        </ul>
+      </div>
+      
+      <div class="col-md-6 col-lg-3">
+        <h3 class="h5 fw-bold mb-3">Customer Service</h3>
+        <ul class="nav flex-column gap-2">
+          <li class="nav-item"><a href="contact.html" class="nav-link text-muted p-0">Contact Us</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0">FAQs</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0">Shipping Policy</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0">Returns & Exchanges</a></li>
+        </ul>
+      </div>
+      
+      <div class="col-md-6 col-lg-3">
+        <h3 class="h5 fw-bold mb-3">About Us</h3>
+        <ul class="nav flex-column gap-2">
+          <li class="nav-item"><a href="#about" class="nav-link text-muted p-0">Our Story</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0">Blog</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0">Sustainability</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-muted p-0">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="mt-5 pt-4 border-top">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <p class="text-muted small mb-3 mb-md-0">&copy; 2025 KidsMart. All rights reserved.</p>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small">We Accept:</span>
+          <div class="d-flex gap-2">
+            <div class="text-primary">
+              <i class="ri-visa-fill fs-4"></i>
+            </div>
+            <div class="text-primary">
+              <i class="ri-mastercard-fill fs-4"></i>
+            </div>
+            <div class="text-primary">
+              <i class="ri-paypal-fill fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjZCNkIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTkgMjF2LTJhNCA0IDAgMCAwLTQtNEg5YTQgNCAwIDAgMC00IDR2MiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iNyIgcj0iNCIvPjwvc3ZnPg==" alt="User" class="rounded-circle mb-3" style="width: 80px; height: 80px;">
+          <h2 class="modal-title fs-3 fw-bold mb-2">Welcome Back</h2>
+          <p class="text-muted">Sign in to your account</p>
+        </div>
+        
+        <form id="loginForm" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label for="loginEmail" class="form-label">Email</label>
+            <input type="email" class="form-control rounded-button" id="loginEmail" required>
+            <div class="invalid-feedback">Please enter a valid email</div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="loginPassword" class="form-label">Password</label>
+            <input type="password" class="form-control rounded-button" id="loginPassword" required>
+            <div class="invalid-feedback">Please enter your password</div>
+          </div>
+          
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="rememberMe">
+              <label class="form-check-label" for="rememberMe">Remember me</label>
+            </div>
+            <a href="#" class="text-primary text-decoration-none small">Forgot password?</a>
+          </div>
+          
+          <button type="submit" class="btn btn-primary w-100 py-2 rounded-button">Sign In</button>
+        </form>
+        
+        <div class="mt-4 pt-4 border-top text-center">
+          <p class="text-muted mb-0">
+            Don't have an account? 
+            <a href="#" class="text-primary text-decoration-none fw-medium" data-bs-toggle="modal" data-bs-target="#signupModal" data-bs-dismiss="modal">Sign up</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal fade" id="signupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0RUNEQzQiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTYgMjF2LTJhNCA0IDAgMCAwLTQtNEg1YTQgNCAwIDAgMC00IDR2MiIvPjxjaXJjbGUgY3g9IjguNSIgY3k9IjciIHI9IjQiLz48bGluZSB4MT0iMjAiIHkxPSI4IiB4Mj0iMjAiIHkyPSIxMyIvPjxsaW5lIHgxPSIyMCIgeTE9IjE3IiB4Mj0iMjAiIHkyPSIxNyIvPjwvc3ZnPg==" 
+               alt="User" 
+               class="rounded-circle mb-3" 
+               style="width: 80px; height: 80px;">
+          <h2 class="modal-title fs-3 fw-bold mb-2">Create Account</h2>
+          <p class="text-muted">Join our community today</p>
+        </div>
+        
+        <form id="signupForm" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control rounded-button" required>
+            <div class="invalid-feedback">Please enter your name</div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control rounded-button" required>
+            <div class="invalid-feedback">Please enter a valid email</div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control rounded-button" required minlength="6">
+            <div class="invalid-feedback">Password must be at least 6 characters</div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" name="confirm-password" class="form-control rounded-button" required>
+            <div class="invalid-feedback">Passwords must match</div>
+          </div>
+          
+          <div class="mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="termsAgreement" required>
+              <label class="form-check-label" for="termsAgreement">
+                I agree to the <a href="#" class="text-primary text-decoration-none">Terms of Service</a> and 
+                <a href="#" class="text-primary text-decoration-none">Privacy Policy</a>
+              </label>
+              <div class="invalid-feedback">You must agree to the terms</div>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-primary w-100 py-2 rounded-button">Create Account</button>
+        </form>
+        
+        <div class="mt-4 text-center">
+          <p class="text-muted mb-0">
+            Already have an account? 
+            <button class="btn btn-link text-primary p-0 text-decoration-none" data-bs-toggle="modal" data-bs-target="#loginModal" data-bs-dismiss="modal">Sign in</button>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toastNotification" class="toast position-fixed bottom-0 end-0 m-3 bg-white rounded-3 shadow-lg p-3" style="max-width: 300px;" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="d-flex align-items-center">
+    <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3 text-primary">
+      <i class="ri-check-line fs-5"></i>
+    </div>
+    <div class="flex-grow-1">
+      <p class="fw-medium mb-1">Item added to cart</p>
+      <p class="small text-muted mb-0">You can checkout now or continue shopping.</p>
+    </div>
+    <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+</div>
+
+<!-- Back to Top Button -->
+<button id="backToTop" class="back-to-top position-fixed bottom-0 end-0 m-3 btn btn-primary rounded-circle p-2 shadow" style="opacity: 0; visibility: hidden; transition: all 0.3s ease;">
+  <i class="ri-arrow-up-line fs-5"></i>
+</button>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JavaScript -->
+<script>
+  // User account management
+  let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+  let users = JSON.parse(localStorage.getItem('users')) || [];
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  // Initialize the page
+  document.addEventListener('DOMContentLoaded', function() {
+    updateCartCount();
+    updateUserButton();
+    updateMobileMenu();
+    loadCartItems();
+    
+    // Initialize forms
+    initLoginForm();
+    initSignupForm();
+    initSearch();
+  });
+
+  // Update user button based on login status
+  function updateUserButton() {
+    const userButton = document.getElementById('userButton');
+    if (currentUser) {
+      // User is logged in - show user menu
+      userButton.innerHTML = `<i class="ri-user-fill fs-5"></i>`;
+      userButton.setAttribute('data-bs-toggle', 'dropdown');
+      userButton.setAttribute('aria-expanded', 'false');
+      
+      // Remove existing dropdown if any
+      const existingDropdown = document.querySelector('.dropdown-menu.user-dropdown');
+      if (existingDropdown) existingDropdown.remove();
+      
+      // Create dropdown menu
+      const dropdownMenu = document.createElement('div');
+      dropdownMenu.className = 'dropdown-menu user-dropdown';
+      dropdownMenu.innerHTML = `
+        <a class="dropdown-item" href="account.html"><i class="ri-account-circle-line me-2"></i> My Account</a>
+        <a class="dropdown-item" href="account.html"><i class="ri-shopping-bag-line me-2"></i> Orders</a>
+        <a class="dropdown-item" href="account.html"><i class="ri-heart-line me-2"></i> Wishlist</a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="#" onclick="logout()"><i class="ri-logout-circle-line me-2"></i> Logout</a>
+      `;
+      userButton.parentNode.appendChild(dropdownMenu);
+      
+      // Initialize dropdown
+      new bootstrap.Dropdown(userButton);
+    } else {
+      // User is logged out - show login/signup options
+      userButton.innerHTML = `<i class="ri-user-line fs-5"></i>`;
+      userButton.setAttribute('data-bs-toggle', 'dropdown');
+      userButton.setAttribute('aria-expanded', 'false');
+      
+      // Remove existing dropdown if any
+      const existingDropdown = document.querySelector('.dropdown-menu.user-dropdown');
+      if (existingDropdown) existingDropdown.remove();
+      
+      // Create dropdown menu with login/signup options
+      const dropdownMenu = document.createElement('div');
+      dropdownMenu.className = 'dropdown-menu user-dropdown';
+      dropdownMenu.innerHTML = `
+        <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#loginModal">
+          <i class="ri-login-circle-line me-2"></i> Login
+        </button>
+        <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#signupModal">
+          <i class="ri-user-add-line me-2"></i> Sign Up
+        </button>
+      `;
+      userButton.parentNode.appendChild(dropdownMenu);
+      
+      // Initialize dropdown
+      new bootstrap.Dropdown(userButton);
+    }
+  }
+
+  // Update mobile menu based on login status
+  function updateMobileMenu() {
+    const mobileAuthSection = document.getElementById('mobileAuthSection');
+    if (currentUser) {
+      mobileAuthSection.innerHTML = `
+        <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+          <i class="ri-account-circle-line me-3"></i> My Account
+        </a>
+        <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+          <i class="ri-shopping-bag-line me-3"></i> Orders
+        </a>
+        <a href="account.html" class="nav-link text-muted d-flex align-items-center py-2">
+          <i class="ri-heart-line me-3"></i> Wishlist
+        </a>
+        <a href="#" class="nav-link text-muted d-flex align-items-center py-2" onclick="logout()">
+          <i class="ri-logout-circle-line me-3"></i> Logout
+        </a>
+      `;
+    } else {
+      mobileAuthSection.innerHTML = `
+        <button class="nav-link text-muted d-flex align-items-center py-2 w-100 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#loginModal">
+          <i class="ri-login-circle-line me-3"></i> Login
+        </button>
+        <button class="nav-link text-muted d-flex align-items-center py-2 w-100 bg-transparent border-0" data-bs-toggle="modal" data-bs-target="#signupModal">
+          <i class="ri-user-add-line me-3"></i> Sign Up
+        </button>
+      `;
+    }
+  }
+
+  // Logout function
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem('currentUser');
+    updateUserButton();
+    updateMobileMenu();
+    showToast('Logged out successfully', 'success');
+  }
+
+  // Initialize login form
+  function initLoginForm() {
+    const loginForm = document.getElementById('loginForm');
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      if (!loginForm.checkValidity()) {
+        e.stopPropagation();
+        loginForm.classList.add('was-validated');
+        return;
+      }
+      
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      // Find user
+      const user = users.find(u => u.email === email && u.password === password);
+      
+      if (user) {
+        currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+        modal.hide();
+        
+        // Update UI
+        updateUserButton();
+        updateMobileMenu();
+        
+        // Show success message
+        showToast('Login successful!', 'success');
+        
+        // Redirect to account page if trying to access it
+        if (window.location.pathname.includes('account.html')) {
+          window.location.href = 'account.html';
+        }
+      } else {
+        showToast('Invalid email or password', 'error');
+      }
+    });
+  }
+
+  // Initialize signup form
+  function initSignupForm() {
+    const signupForm = document.getElementById('signupForm');
+    signupForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!signupForm.checkValidity()) {
+        e.stopPropagation();
+        signupForm.classList.add('was-validated');
+        return;
+      }
+
+      const formData = new FormData(signupForm);
+      const password = formData.get('password');
+      const confirmPassword = formData.get('confirm-password');
+
+      if (password !== confirmPassword) {
+        showToast('Passwords do not match', 'error');
+        return;
+      }
+
+      const user = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        password: password
+      };
+
+      // Check if user already exists
+      if (users.some(u => u.email === user.email)) {
+        showToast('Email already registered', 'error');
+        return;
+      }
+
+      // Add new user
+      fetch('backend/register_user.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(user)
+})
+.then(res => res.json())
+.then(data => {
+  if (data.success) {
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    currentUser = user;
+    const modal = bootstrap.Modal.getInstance(document.getElementById('signupModal'));
+    modal.hide();
+    updateUserButton();
+    updateMobileMenu();
+    showToast('Account created successfully!', 'success');
+    window.location.href = 'account.html';
+  } else {
+    showToast(data.message, 'error');
+  }
+});
+
+      
+      // Set as current user
+      currentUser = user;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+      // Close modal
+      const modal = bootstrap.Modal.getInstance(document.getElementById('signupModal'));
+      modal.hide();
+      
+      // Update UI
+      updateUserButton();
+      updateMobileMenu();
+      
+      // Show success message
+      showToast('Account created successfully!', 'success');
+      
+      // Redirect to account page
+      window.location.href = 'account.html';
+    });
+  }
+
+  // Show toast notification
+  function showToast(message, type = 'success') {
+    const toastEl = document.getElementById('toastNotification');
+    const toastBody = toastEl.querySelector('.flex-grow-1 p.fw-medium');
+    
+    // Update toast content
+    toastBody.textContent = message;
+    
+    // Update icon based on type
+    const icon = toastEl.querySelector('.text-primary i');
+    if (type === 'error') {
+      icon.className = 'ri-close-line fs-5';
+      toastEl.querySelector('.bg-primary').classList.add('bg-danger');
+    } else {
+      icon.className = 'ri-check-line fs-5';
+      toastEl.querySelector('.bg-primary').classList.remove('bg-danger');
+    }
+    
+    // Show toast
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
+  }
+
+  // Category display functionality
+  function showCategory(category) {
+    // Hide all category products and the category cards
+    document.querySelectorAll('.category-products').forEach(el => el.style.display = 'none');
+    document.getElementById('category-cards').style.display = 'none';
+    
+    // Show the selected category
+    document.getElementById(`${category}-products`).style.display = 'block';
+    
+    // Scroll to the category section
+    document.getElementById('categories').scrollIntoView({ behavior: 'smooth' });
+    
+    // Load products for this category
+    loadCategoryProducts(category);
+  }
+
+  function hideCategories() {
+    // Show the category cards
+    document.getElementById('category-cards').style.display = 'flex';
+    
+    // Hide all category products
+    document.querySelectorAll('.category-products').forEach(el => el.style.display = 'none');
+  }
+
+  // Updated loadCategoryProducts function to work with your backend
+function loadCategoryProducts(category) {
+  const categoryMap = {
+    clothing: 'Clothes',
+    toys: 'Toys',
+    babycare: 'Babycare',
+    books: 'Books'
+  };
+
+  const dbCategory = categoryMap[category];
+  const container = document.querySelector(`#${category}-products .row.g-3`);
+  
+  // Show loading spinner
+  container.innerHTML = `
+    <div class="col-12 text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  `;
+
+  // Fetch products from your backend
+  fetch(`backend/get_products.php?category=${dbCategory}`)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      // Check if we got an error response
+      if (data.success === false) {
+        throw new Error(data.message || 'Failed to load products');
+      }
+      
+      container.innerHTML = '';
+      
+      if (!Array.isArray(data)) {
+        throw new Error('Invalid products data format');
+      }
+
+      if (data.length === 0) {
+        container.innerHTML = `
+          <div class="col-12 text-center py-5 text-muted">
+            No products found in this category
+          </div>
+        `;
+        return;
+      }
+
+      // Render products
+      data.forEach(product => {
+        const productHTML = `
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="bg-white rounded-3 shadow-sm overflow-hidden h-100 product-card">
+              <div class="position-relative">
+                <img src="${product.image}" alt="${product.name}" 
+                     class="w-100" style="height: 200px; object-fit: cover;">
+                ${product.in_stock ? '' : `
+                  <div class="position-absolute top-0 start-0 m-2 bg-secondary text-white small px-2 py-1 rounded">
+                    Out of Stock
+                  </div>
+                `}
+              </div>
+              <div class="p-3">
+                <h3 class="h6 fw-medium mb-1">${product.name}</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <span class="fw-bold text-primary">₹${product.price}</span>
+                  </div>
+                  ${product.in_stock 
+                    ? `<button class="btn btn-primary rounded-circle p-1" 
+                         onclick="addToCart('${product.name.replace(/'/g, "\\'")}', '₹${product.price}', '${product.image}')">
+                        <i class="ri-shopping-cart-line"></i>
+                       </button>`
+                    : `<button class="btn btn-secondary rounded-circle p-1" disabled>
+                        <i class="ri-close-line"></i>
+                       </button>`
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.insertAdjacentHTML('beforeend', productHTML);
+      });
+    })
+    .catch(error => {
+      console.error('Error loading products:', error);
+      container.innerHTML = `
+        <div class="col-12 text-center py-5 text-danger">
+          Error loading products: ${error.message}
+        </div>
+      `;
+    });
+}
+
+// Updated search functionality
+function initSearch() {
+  const searchInput = document.getElementById('searchInput');
+  const searchResults = document.getElementById('searchResults');
+  
+  let searchTimeout;
+  
+  searchInput.addEventListener('input', function() {
+    const query = this.value.trim();
+    
+    clearTimeout(searchTimeout);
+    
+    if (query.length < 2) {
+      searchResults.style.display = 'none';
+      return;
+    }
+    
+    searchTimeout = setTimeout(() => {
+      // Show loading state
+      searchResults.innerHTML = `
+        <div class="p-3 text-center">
+          <div class="spinner-border spinner-border-sm text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <span class="ms-2">Searching...</span>
+        </div>
+      `;
+      searchResults.style.display = 'block';
+      
+      fetch(`backend/get_products.php?category=all`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Check if we got an error response
+          if (data.success === false) {
+            throw new Error(data.message || 'Search failed');
+          }
+          
+          if (!Array.isArray(data)) {
+            throw new Error('Invalid search results format');
+          }
+          
+          // Filter results client-side (or you could create a search_products.php endpoint)
+          const results = data.filter(product => 
+            product.name.toLowerCase().includes(query.toLowerCase()) || 
+            product.category.toLowerCase().includes(query.toLowerCase())
+          ).slice(0, 8); // Limit to 8 results
+          
+          if (results.length > 0) {
+            searchResults.innerHTML = results.map(product => `
+              <div class="search-result-item p-2 border-bottom" 
+                   onclick="showProductFromSearch('${product.name.replace(/'/g, "\\'")}', '₹${product.price}', '${product.image}', '${product.category}')">
+                <div class="d-flex align-items-center">
+                  <img src="${product.image}" class="me-3 rounded" width="50" height="50" style="object-fit: cover;">
+                  <div class="flex-grow-1">
+                    <div class="fw-medium text-truncate">${product.name}</div>
+                    <div class="d-flex justify-content-between">
+                      <span class="text-primary small">₹${product.price}</span>
+                      <span class="text-muted small">${product.category}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            searchResults.innerHTML = `
+              <div class="p-3 text-center text-muted">
+                No products found for "${query}"
+              </div>
+            `;
+          }
+        })
+        .catch(error => {
+          console.error('Search error:', error);
+          searchResults.innerHTML = `
+            <div class="p-3 text-center text-danger">
+              Search failed: ${error.message}
+            </div>
+          `;
+        });
+    }, 300); // 300ms debounce delay
+  });
+  
+  // Hide results when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+      searchResults.style.display = 'none';
+    }
+  });
+}
+
+// Add this function if not already present
+function showProductFromSearch(name, price, image, category) {
+  // Hide search results
+  document.getElementById('searchResults').style.display = 'none';
+  document.getElementById('searchInput').value = '';
+  
+  // Convert category to match your frontend mapping
+  const categoryMap = {
+    'Clothes': 'clothing',
+    'Toys': 'toys',
+    'Babycare': 'babycare',
+    'Books': 'books'
+  };
+  
+  const frontendCategory = categoryMap[category] || category.toLowerCase();
+  
+  // Show the category
+  showCategory(frontendCategory);
+  
+  // Scroll to the products section
+  setTimeout(() => {
+    document.getElementById(`${frontendCategory}-products`).scrollIntoView({
+      behavior: 'smooth'
+    });
+  }, 500);
+}
+
+
+
+
+  
+  function showProductFromSearch(name, price, image, category) {
+    // Hide search results
+    document.getElementById('searchResults').style.display = 'none';
+    
+    // Clear search input
+    document.getElementById('searchInput').value = '';
+    
+    // Show the relevant category
+    showCategory(category.toLowerCase());
+    
+    // Scroll to the product (in a real app, you would highlight the specific product)
+    setTimeout(() => {
+      document.getElementById(`${category.toLowerCase()}-products`).scrollIntoView({ 
+        behavior: 'smooth' 
+      });
+    }, 500);
+  }
+
+  // Cart functionality
+  function addToCart(name, price, image) {
+    // Check if item already in cart
+    const existingItem = cart.find(item => item.name === name);
+    
+    if (existingItem) {
+      existingItem.quantity += 1;
+    } else {
+      cart.push({
+        name: name,
+        price: price,
+        image: image,
+        quantity: 1
+      });
+    }
+    
+    // Save to local storage
+    localStorage.setItem('cart', JSON.stringify(cart));
+    
+    // Update cart count
+    updateCartCount();
+    
+    // Reload cart items if cart panel is open
+    const cartPanel = document.getElementById('cartPanel');
+    if (cartPanel && cartPanel.classList.contains('show')) {
+      loadCartItems();
+    }
+    
+    // Show toast notification
+    showToast('Item added to cart');
+  }
+
+  function updateCartCount() {
+    const count = cart.reduce((total, item) => total + item.quantity, 0);
+    document.getElementById('cartCount').textContent = count;
+  }
+
+  function loadCartItems() {
+    const container = document.getElementById('cartItemsContainer');
+    const summary = document.getElementById('cartSummary');
+    
+    if (!container) return;
+    
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-5">
+          <i class="ri-shopping-cart-line fs-1 text-muted mb-3"></i>
+          <p class="text-muted">Your cart is empty</p>
+        </div>
+      `;
+      if (summary) summary.style.display = 'none';
+      return;
+    }
+    
+    container.innerHTML = '';
+    let subtotal = 0;
+    
+    cart.forEach((item, index) => {
+      const priceNumber = parseInt(item.price.replace('₹', ''));
+      subtotal += priceNumber * item.quantity;
+      
+      const itemHTML = `
+        <div class="d-flex align-items-center gap-3 py-3 ${index !== cart.length - 1 ? 'border-bottom' : ''}">
+          <div class="flex-shrink-0 bg-light rounded overflow-hidden" style="width: 80px; height: 80px;">
+            <img src="${item.image}" class="w-100 h-100 object-fit-cover">
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="mb-1">${item.name}</h5>
+            <p class="text-muted small mb-2">${item.price}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center border rounded-button overflow-hidden">
+                <button class="btn btn-light px-2 py-1" onclick="updateCartItem(${index}, ${item.quantity - 1})">-</button>
+                <input type="number" value="${item.quantity}" min="1" class="form-control border-0 text-center px-1 py-1" style="width: 40px;" readonly>
+                <button class="btn btn-light px-2 py-1" onclick="updateCartItem(${index}, ${item.quantity + 1})">+</button>
+              </div>
+              <span class="fw-medium">₹${priceNumber * item.quantity}</span>
+            </div>
+          </div>
+          <button class="btn btn-link text-muted p-1" onclick="removeCartItem(${index})">
+            <i class="ri-delete-bin-line"></i>
+          </button>
+        </div>
+      `;
+      container.insertAdjacentHTML('beforeend', itemHTML);
+    });
+    
+    // Update summary if it exists
+    if (summary) {
+      document.getElementById('cartSubtotal').textContent = `₹${subtotal}`;
+      const shipping = 99;
+      document.getElementById('cartShipping').textContent = `₹${shipping}`;
+      document.getElementById('cartTotal').textContent = `₹${subtotal + shipping}`;
+      
+      summary.style.display = 'block';
+    }
+  }
+
+  function updateCartItem(index, newQuantity) {
+    if (newQuantity < 1) return;
+    
+    cart[index].quantity = newQuantity;
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+    loadCartItems();
+  }
+
+  function removeCartItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+    loadCartItems();
+    showToast('Item removed from cart');
+  }
+
+  // Back to top button
+  window.addEventListener('scroll', function() {
+    const backToTopButton = document.getElementById('backToTop');
+    if (window.pageYOffset > 300) {
+      backToTopButton.style.opacity = '1';
+      backToTopButton.style.visibility = 'visible';
+    } else {
+      backToTopButton.style.opacity = '0';
+      backToTopButton.style.visibility = 'hidden';
+    }
+  });
+
+  document.getElementById('backToTop').addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
