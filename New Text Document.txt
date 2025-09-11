@@ -1,0 +1,148 @@
+document.addEventListener('DOMContentLoaded', function () {
+  // Search Bar Toggle
+  const searchButton = document.getElementById('search-button');
+  const searchBar = document.getElementById('search-bar');
+  searchButton?.addEventListener('click', function () {
+    searchBar.classList.toggle('hidden');
+    if (!searchBar.classList.contains('hidden')) {
+      searchBar.querySelector('input').focus();
+    }
+  });
+
+  // Mobile Menu
+  const mobileMenuButton = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const mobileMenuContainer = mobileMenu.querySelector('.mobile-menu');
+  const closeMobileMenu = document.getElementById('close-mobile-menu');
+  const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+  mobileMenuButton?.addEventListener('click', function () {
+    mobileMenu.classList.remove('hidden');
+    setTimeout(() => {
+      mobileMenuOverlay.classList.add('active');
+      mobileMenuContainer.classList.add('open');
+    }, 10);
+  });
+  function closeMobileMenuHandler() {
+    mobileMenuOverlay.classList.remove('active');
+    mobileMenuContainer.classList.remove('open');
+    setTimeout(() => {
+      mobileMenu.classList.add('hidden');
+    }, 300);
+  }
+  closeMobileMenu?.addEventListener('click', closeMobileMenuHandler);
+  mobileMenuOverlay?.addEventListener('click', closeMobileMenuHandler);
+
+  // Cart Panel
+  const cartButton = document.getElementById('cart-button');
+  const cartPanel = document.getElementById('cart-panel');
+  const cartPanelContainer = cartPanel?.querySelector('.cart-panel');
+  const closeCart = document.getElementById('close-cart');
+  const cartOverlay = document.getElementById('cart-overlay');
+  cartButton?.addEventListener('click', function () {
+    cartPanel.classList.remove('hidden');
+    setTimeout(() => {
+      cartOverlay.classList.add('active');
+      cartPanelContainer.classList.add('open');
+    }, 10);
+  });
+  function closeCartHandler() {
+    cartOverlay.classList.remove('active');
+    cartPanelContainer.classList.remove('open');
+    setTimeout(() => {
+      cartPanel.classList.add('hidden');
+    }, 300);
+  }
+  closeCart?.addEventListener('click', closeCartHandler);
+  cartOverlay?.addEventListener('click', closeCartHandler);
+
+  // Toast Notification
+  const addToCartButtons = document.querySelectorAll('.add-to-cart');
+  const toastNotification = document.getElementById('toast-notification');
+  const closeToast = document.getElementById('close-toast');
+  let toastTimeout;
+  function hideToast() {
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastNotification.classList.add('hiding');
+    toastNotification.classList.remove('show');
+    setTimeout(() => {
+      toastNotification.classList.remove('hiding');
+    }, 300);
+  }
+  addToCartButtons.forEach(button => {
+    button.addEventListener('click', function () {
+      toastNotification.classList.remove('hiding');
+      toastNotification.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 3000);
+    });
+  });
+  closeToast?.addEventListener('click', hideToast);
+
+  // Auth Modal
+  const authButton = document.getElementById('auth-button');
+  const loginModal = document.getElementById('login-modal');
+  const signupModal = document.getElementById('signup-modal');
+  const closeLogin = document.getElementById('close-login');
+  const closeSignup = document.getElementById('close-signup');
+  const switchToSignup = document.getElementById('switch-to-signup');
+  const switchToLogin = document.getElementById('switch-to-login');
+  const loginForm = document.getElementById('login-form');
+  const signupForm = document.getElementById('signup-form');
+
+  authButton?.addEventListener('click', () => loginModal.classList.remove('hidden'));
+  closeLogin?.addEventListener('click', () => loginModal.classList.add('hidden'));
+  closeSignup?.addEventListener('click', () => signupModal.classList.add('hidden'));
+  switchToSignup?.addEventListener('click', () => {
+    loginModal.classList.add('hidden');
+    signupModal.classList.remove('hidden');
+  });
+  switchToLogin?.addEventListener('click', () => {
+    signupModal.classList.add('hidden');
+    loginModal.classList.remove('hidden');
+  });
+
+  loginForm?.addEventListener('submit', function (e) {
+    e.preventDefault();
+    toastNotification.querySelector('p').textContent = 'Successfully logged in!';
+    toastNotification.classList.add('show');
+    setTimeout(() => toastNotification.classList.remove('show'), 3000);
+    loginModal.classList.add('hidden');
+  });
+
+  signupForm?.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const pw = signupForm.querySelector('[name="password"]').value;
+    const cpw = signupForm.querySelector('[name="confirm-password"]').value;
+    if (pw !== cpw) return alert('Passwords do not match');
+    toastNotification.querySelector('p').textContent = 'Account created successfully!';
+    toastNotification.classList.add('show');
+    setTimeout(() => toastNotification.classList.remove('show'), 3000);
+    signupModal.classList.add('hidden');
+  });
+
+  // Back to Top
+  const backToTopButton = document.getElementById('back-to-top');
+  window.addEventListener('scroll', () => {
+    if (window.pageYOffset > 300) {
+      backToTopButton.classList.remove('opacity-0', 'invisible');
+      backToTopButton.classList.add('opacity-100', 'visible');
+    } else {
+      backToTopButton.classList.remove('opacity-100', 'visible');
+      backToTopButton.classList.add('opacity-0', 'invisible');
+    }
+  });
+  backToTopButton?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Clear Filters
+  const clearFiltersButton = document.getElementById('clear-filters');
+  const checkboxes = document.querySelectorAll('.custom-checkbox input[type="checkbox"]');
+  const priceSlider = document.querySelector('.price-slider');
+  const stockSwitch = document.querySelector('.switch input[type="checkbox"]');
+  clearFiltersButton?.addEventListener('click', function () {
+    checkboxes.forEach(checkbox => (checkbox.checked = false));
+    if (priceSlider) priceSlider.value = priceSlider.max / 2;
+    if (stockSwitch) stockSwitch.checked = false;
+  });
+});
